@@ -1,0 +1,100 @@
+-------------------------------------------
+EXCEL VBA TUTORIAL | CODING FORM PAKET
+===========================================
+Option Explicit
+Private Sub CMDADD_Click()
+Dim DBPAKET As Object
+Set DBPAKET = Sheet1.Range("A80000").End(xlUp)
+If Me.TXTIDPAKET.value = "" _
+Or Me.TXTNAMAPAKET.value = "" _
+Or Me.TXTTARIFPAKET.value = "" Then
+'Perintah membuat pesan jika data kosong
+Call MsgBox("Harap isi data paket dengan lengkap", vbInformation, "Input Data")
+'Perintah menyimpan data jika data diisi lengkap
+Else
+DBPAKET.Offset(1, 0).value = "=ROW()-ROW($A$5)"
+DBPAKET.Offset(1, 1).value = Me.TXTIDPAKET.value
+DBPAKET.Offset(1, 2).value = Me.TXTNAMAPAKET.value
+On Error Resume Next
+DBPAKET.Offset(1, 3).value = CDec(Me.TXTTARIFPAKET.value)
+Call AmbilData
+Call AmbilPaket
+Call MsgBox("Data berhasil disimpan", vbInformation, "Input Data")
+Me.TXTIDPAKET.value = ""
+Me.TXTNAMAPAKET.value = ""
+Me.TXTTARIFPAKET.value = ""
+ThisWorkbook.Save
+End If
+End Sub
+Private Sub AmbilData()
+Dim DBPAKET As Long
+Dim iRow As Long
+iRow = Sheet1.Range("A" & Rows.Count).End(xlUp).Row
+DBPAKET = Application.WorksheetFunction.CountA(Sheet1.Range("A6:A100000"))
+If DBPAKET = 0 Then
+FORMPAKET.TABELPAKET.RowSource = ""
+Else
+FORMPAKET.TABELPAKET.RowSource = "DATAPAKET!A6:D" & iRow
+End If
+End Sub
+Private Sub AmbilPaket()
+Dim DBPAKET As Long
+Dim iRow As Long
+iRow = Sheet1.Range("A" & Rows.Count).End(xlUp).Row
+DBPAKET = Application.WorksheetFunction.CountA(Sheet1.Range("A6:A100000"))
+If DBPAKET = 0 Then
+FORMPELANGGAN.CBPAKET.RowSource = ""
+Else
+FORMPELANGGAN.CBPAKET.RowSource = "DATAPAKET!C6:D" & iRow
+End If
+End Sub
+Private Sub CMDDELETE_Click()
+If Me.TXTNOMOR.value = "" Then
+Call MsgBox("Pilih data pada tabel data", vbInformation, "Hapus Data")
+Else
+'Membuat pesan konfirmasi hapus data
+Select Case MsgBox("Anda akan menghapus data" _
+& vbCrLf & "Apakah anda yakin?" _
+, vbYesNo Or vbQuestion Or vbDefaultButton1, "Hapus data")
+Case vbNo
+Exit Sub
+Case vbYes
+End Select
+Sheet1.Select
+Selection.EntireRow.Delete
+Call MsgBox("Data berhasil dihapus", vbInformation, "Hapus Data")
+Me.TXTIDPAKET.value = ""
+Me.TXTNAMAPAKET.value = ""
+Me.TXTTARIFPAKET.value = ""
+Sheet1.Select
+End If
+
+End Sub
+
+Private Sub TABELPAKET_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
+On Error GoTo EXCELVBA
+Dim SumberData, CellAktif As Long
+Me.TXTNOMOR.value = Me.TABELPAKET.value
+Me.TXTIDPAKET.value = Me.TABELPAKET.Column(1)
+Me.TXTNAMAPAKET.value = Me.TABELPAKET.Column(2)
+Me.TXTTARIFPAKET.value = Me.TABELPAKET.Column(3)
+Me.CMDADD.Enabled = False
+Sheet1.Select
+SumberData = Sheets("DATAPAKET").Cells(Rows.Count, "A").End(xlUp).Row
+Sheets("DATAPAKET").Range("A6:A" & SumberData).Find(What:=Me.TXTNOMOR.value, LookIn:=xlValues, LookAt:=xlWhole).Activate
+CellAktif = ActiveCell.Row
+Sheet1.Select
+Exit Sub
+EXCELVBA:
+Call MsgBox("Harap klik 2x pada data yang tersedia", vbInformation, "Pilih Data")
+
+End Sub
+
+Private Sub TXTTARIFPAKET_Change()
+On Error Resume Next
+Me.TXTTARIFPAKET.value = Format(Me.TXTTARIFPAKET.value, "#,###")
+
+End Sub
+Private Sub UserForm_Initialize()
+Call AmbilData
+End Sub

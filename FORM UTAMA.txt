@@ -1,0 +1,345 @@
+----------------------------------------
+EXCEL VBA TUTORIAL | CODING FORMUTAMA
+========================================
+
+Option Explicit
+
+Private Sub CMDADD_Click()
+FORMPELANGGAN.Show
+End Sub
+
+Private Sub CMDADDBAYAR_Click()
+FORMBAYAR.Show
+End Sub
+
+Private Sub CMDBAYAR_Click()
+Me.MultiPage1.value = 2
+End Sub
+
+Private Sub CMDCARI1_Click()
+On Error GoTo Salah
+Dim CariData As Object
+Set CariData = Sheet2
+Sheet2.Range("I5").value = Me.CBBERDASARKAN.value
+Sheet2.Range("I6").value = Me.TXTKATAKUNCI.value
+CariData.Range("A5").CurrentRegion.AdvancedFilter Action:=xlFilterCopy, CriteriaRange:= _
+Sheet2.Range("I5:I6"), Copytorange:=Sheet2.Range("K5:Q5"), Unique:=False
+Call HasilCari
+Exit Sub
+Salah:
+Call MsgBox("Data tidak ditemukan", vbInformation, "Cari Data")
+End Sub
+Private Sub HasilCari()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet2.Range("K" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet2.Range("K6:K1000000"))
+If DBPELANGGAN = 0 Then
+FORMUTAMA.TABELPELANGGAN.RowSource = ""
+Else
+FORMUTAMA.TABELPELANGGAN.RowSource = "PELANGGAN!K6:Q" & iRow
+End If
+End Sub
+
+Private Sub CMDCARI2_Click()
+On Error GoTo Salah
+Dim CariData As Object
+Set CariData = Sheet3
+Sheet5.Range("M5").value = Me.CBBERDASARKAN1.value
+Sheet5.Range("M6").value = Me.TXTKATAKUNCI1.value
+CariData.Range("A5").CurrentRegion.AdvancedFilter Action:=xlFilterCopy, CriteriaRange:= _
+Sheet5.Range("M5:M6"), Copytorange:=Sheet5.Range("A5:K5"), Unique:=False
+Call HasilCari1
+Exit Sub
+Salah:
+Call MsgBox("Data tidak ditemukan", vbInformation, "Cari Data")
+End Sub
+Private Sub HasilCari1()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet5.Range("A" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet5.Range("A6:A1000000"))
+If DBPELANGGAN = 0 Then
+FORMUTAMA.TABELBAYAR.RowSource = ""
+FORMUTAMA.TABELLAPORAN.RowSource = ""
+Else
+FORMUTAMA.TABELBAYAR.RowSource = "CARIBAYAR!A6:K" & iRow
+FORMUTAMA.TABELLAPORAN.RowSource = "CARIBAYAR!A6:K" & iRow
+End If
+End Sub
+
+Private Sub CMDDELETE_Click()
+If Me.TXTNOMOR.value = "" Then
+Call MsgBox("Pilih data pada tabel data", vbInformation, "Hapus Data")
+Else
+'Membuat pesan konfirmasi hapus data
+Select Case MsgBox("Anda akan menghapus data" _
+& vbCrLf & "Apakah anda yakin?" _
+, vbYesNo Or vbQuestion Or vbDefaultButton1, "Hapus data")
+Case vbNo
+Exit Sub
+Case vbYes
+End Select
+Sheet2.Select
+Selection.EntireRow.Delete
+Call MsgBox("Data berhasil dihapus", vbInformation, "Hapus Data")
+Me.TABELPELANGGAN.value = ""
+Me.TXTNOMOR.value = ""
+Sheet2.Select
+End If
+
+End Sub
+
+Private Sub CMDDELETEBAYAR_Click()
+If Me.TXTNOMORBAYAR.value = "" Then
+Call MsgBox("Pilih data pada tabel data", vbInformation, "Hapus Data")
+Else
+'Membuat pesan konfirmasi hapus data
+Select Case MsgBox("Anda akan menghapus data" _
+& vbCrLf & "Apakah anda yakin?" _
+, vbYesNo Or vbQuestion Or vbDefaultButton1, "Hapus data")
+Case vbNo
+Exit Sub
+Case vbYes
+End Select
+Sheet3.Select
+Selection.EntireRow.Delete
+Call MsgBox("Data berhasil dihapus", vbInformation, "Hapus Data")
+Me.TABELBAYAR.value = ""
+Me.TXTNOMORBAYAR.value = ""
+Sheet3.Select
+End If
+
+End Sub
+
+Private Sub CMDEXIT_Click()
+Select Case MsgBox("Anda akan keluar dari Aplikasi" _
+& vbCrLf & "Apakah anda yakin?" _
+, vbYesNo Or vbQuestion Or vbDefaultButton1, "Keluar")
+Case vbNo
+Exit Sub
+Case vbYes
+End Select
+Application.Visible = True
+Unload Me
+Sheet1.Select
+ThisWorkbook.Save
+ThisWorkbook.Close
+End Sub
+
+Private Sub CMDHOME_Click()
+Me.MultiPage1.value = 0
+End Sub
+
+Private Sub CMDLAPORAN_Click()
+Me.MultiPage1.value = 3
+End Sub
+
+Private Sub CMDOPEN_Click()
+Select Case MsgBox("Anda akan membuka sheet" _
+& vbCrLf & "Apakah anda yakin?" _
+, vbYesNo Or vbQuestion Or vbDefaultButton1, "Buka Sheet")
+Case vbNo
+Exit Sub
+Case vbYes
+End Select
+Application.Visible = True
+Unload Me
+Sheet1.Select
+End Sub
+
+Private Sub CMDPAKET_Click()
+FORMPAKET.Show
+End Sub
+
+Private Sub CMDPELANGGAN_Click()
+Me.MultiPage1.value = 1
+End Sub
+
+Private Sub CMDRESET_Click()
+On Error GoTo Salah
+Dim CariData As Object
+Set CariData = Sheet3
+Me.CBBULAN.value = ""
+Me.CBTAHUN.value = ""
+Sheet5.Range("N6").value = Me.CBBULAN.value
+Sheet5.Range("O6").value = Me.CBTAHUN.value
+CariData.Range("A5").CurrentRegion.AdvancedFilter Action:=xlFilterCopy, CriteriaRange:= _
+Sheet5.Range("N5:O6"), Copytorange:=Sheet5.Range("A5:K5"), Unique:=False
+Call HasilCari1
+Call Rekap
+Exit Sub
+Salah:
+Call MsgBox("Data tidak ditemukan", vbInformation, "Cari Data")
+
+End Sub
+
+Private Sub CMDRESET2_Click()
+Me.CBBERDASARKAN1.value = ""
+Me.TXTKATAKUNCI1.value = ""
+Me.TABELBAYAR.value = ""
+Me.TXTNOMOR.value = ""
+Me.TXTNOMORBAYAR.value = ""
+Call AmbilBayar
+End Sub
+
+Private Sub CMDSAVE_Click()
+ThisWorkbook.Save
+End Sub
+
+Private Sub CMDSEARCH_Click()
+On Error GoTo Salah
+Dim CariData As Object
+Set CariData = Sheet3
+Sheet5.Range("N6").value = Me.CBBULAN.value
+Sheet5.Range("O6").value = Me.CBTAHUN.value
+CariData.Range("A5").CurrentRegion.AdvancedFilter Action:=xlFilterCopy, CriteriaRange:= _
+Sheet5.Range("N5:O6"), Copytorange:=Sheet5.Range("A5:K5"), Unique:=False
+Call HasilCari1
+Call Rekap
+Exit Sub
+Salah:
+Call MsgBox("Data tidak ditemukan", vbInformation, "Cari Data")
+End Sub
+
+Private Sub CMDSTART_Click()
+FORMPAKET.Show
+End Sub
+
+Private Sub CMDUPDATE_Click()
+If Me.TXTNOMOR.value = "" Then
+Call MsgBox("Pilih data yang akan diupdate", vbInformation, "Pilih Data")
+Else
+With FORMPELANGGAN
+.TXTIDPELANGGAN.value = Me.TABELPELANGGAN.Column(1)
+.TXTNAMAPELANGGAN.value = Me.TABELPELANGGAN.Column(2)
+.TXTALAMAT.value = Me.TABELPELANGGAN.Column(3)
+.TXTHP.value = Me.TABELPELANGGAN.Column(4)
+.CBPAKET.value = Me.TABELPELANGGAN.Column(5)
+.TXTTARIF.value = Me.TABELPELANGGAN.Column(6)
+FORMPELANGGAN.CMDADD.Enabled = False
+End With
+FORMPELANGGAN.Show
+End If
+End Sub
+
+Private Sub CMDUPDATEBAYAR_Click()
+If Me.TXTNOMORBAYAR.value = "" Then
+Call MsgBox("Pilih data yang akan diupdate", vbInformation, "Pilih Data")
+Else
+With FORMBAYAR
+.TXTIDPELANGGAN.value = Me.TABELBAYAR.Column(1)
+.TXTNAMAPELANGGAN.value = Me.TABELBAYAR.Column(2)
+.CBBULAN.value = Me.TABELBAYAR.Column(3)
+.CBTAHUN.value = Me.TABELBAYAR.Column(4)
+.TXTTANGGAL.value = Format(CDate(Me.TABELBAYAR.Column(5)), "DD/MM/YYYY")
+.TXTPAKET.value = Me.TABELBAYAR.Column(6)
+.TXTTARIF.value = Me.TABELBAYAR.Column(7)
+.CBADMIN.value = Me.TABELBAYAR.Column(8)
+.TXTDENDA.value = Me.TABELBAYAR.Column(9)
+.TXTTOTAL.value = Me.TABELBAYAR.Column(10)
+FORMBAYAR.CMDADD.Enabled = False
+End With
+FORMBAYAR.Show
+End If
+End Sub
+
+Private Sub CMRESET1_Click()
+Me.CBBERDASARKAN.value = ""
+Me.TXTKATAKUNCI.value = ""
+Me.TABELPELANGGAN.value = ""
+Me.TXTNOMOR.value = ""
+Me.TXTNOMORBAYAR.value = ""
+Call AmbilData
+End Sub
+
+Private Sub Label49_Click()
+
+End Sub
+
+Private Sub TABELBAYAR_Click()
+On Error GoTo EXCELVBA
+Dim SumberData, CellAktif As Long
+Me.TXTNOMORBAYAR.value = Me.TABELBAYAR.value
+Sheet3.Select
+SumberData = Sheets("PEMBAYARAN").Cells(Rows.Count, "A").End(xlUp).Row
+Sheets("PEMBAYARAN").Range("A6:A" & SumberData).Find(What:=Me.TXTNOMORBAYAR.value, LookIn:=xlValues, LookAt:=xlWhole).Activate
+CellAktif = ActiveCell.Row
+Sheet3.Select
+Exit Sub
+EXCELVBA:
+Call MsgBox("Harap klik 2x pada data yang tersedia", vbInformation, "Pilih Data")
+End Sub
+
+Private Sub TabelPelanggan_Click()
+On Error GoTo EXCELVBA
+Dim SumberData, CellAktif As Long
+Me.TXTNOMOR.value = Me.TABELPELANGGAN.value
+Sheet2.Select
+SumberData = Sheets("PELANGGAN").Cells(Rows.Count, "A").End(xlUp).Row
+Sheets("PELANGGAN").Range("A6:A" & SumberData).Find(What:=Me.TXTNOMOR.value, LookIn:=xlValues, LookAt:=xlWhole).Activate
+CellAktif = ActiveCell.Row
+Sheet2.Select
+Exit Sub
+EXCELVBA:
+Call MsgBox("Harap klik 2x pada data yang tersedia", vbInformation, "Pilih Data")
+End Sub
+Private Sub AmbilData()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet2.Range("A" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet2.Range("A6:A1000000"))
+If DBPELANGGAN = 0 Then
+FORMUTAMA.TABELPELANGGAN.RowSource = ""
+Else
+FORMUTAMA.TABELPELANGGAN.RowSource = "PELANGGAN!A6:G" & iRow
+End If
+End Sub
+Private Sub AmbilBayar()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet3.Range("A" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet3.Range("A6:A1000000"))
+If DBPELANGGAN = 0 Then
+FORMUTAMA.TABELBAYAR.RowSource = ""
+Else
+FORMUTAMA.TABELBAYAR.RowSource = "PEMBAYARAN!A6:K" & iRow
+End If
+End Sub
+
+Private Sub UserForm_Initialize()
+Me.MultiPage1.value = 0
+Call AmbilData
+Call AmbilBayar
+Call Rekap
+With CBBERDASARKAN
+.AddItem "Id Pelanggan"
+.AddItem "Nama Pelanggan"
+.AddItem "No Hp"
+End With
+With CBBERDASARKAN1
+.AddItem "Id Pelanggan"
+.AddItem "Nama Pelanggan"
+.AddItem "Tagihan Bulan"
+End With
+End Sub
+Private Sub Rekap()
+Me.TXTTOTALTARIF.value = Sheet6.Range("C6").value
+Me.TXTTOTALADMIN.value = Sheet6.Range("C7").value
+Me.TXTTOTALDENDA.value = Sheet6.Range("C8").value
+Me.TXTTOTALBAYAR.value = Sheet6.Range("C9").value
+Me.TXTTOTALPELANGGAN.value = Sheet6.Range("C5").value
+
+Me.TXTTOTALTARIF.value = Format(Me.TXTTOTALTARIF.value, "#,###")
+Me.TXTTOTALADMIN.value = Format(Me.TXTTOTALADMIN.value, "#,###")
+Me.TXTTOTALDENDA.value = Format(Me.TXTTOTALDENDA.value, "#,###")
+Me.TXTTOTALBAYAR.value = Format(Me.TXTTOTALBAYAR.value, "#,###")
+Me.TXTTOTALPELANGGAN.value = Format(Me.TXTTOTALPELANGGAN.value, "#,###")
+
+End Sub
+
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+If CloseMode = 0 Then
+Cancel = True
+End If
+End Sub

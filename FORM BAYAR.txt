@@ -1,0 +1,270 @@
+-------------------------------------------
+EXCEL VBA TUTORIAL | CODING FORM BAYAR
+===========================================
+
+Option Explicit
+
+Private Sub CBADMIN_Change()
+Me.CBADMIN.value = Format(Me.CBADMIN.value, "#,###")
+Dim A As Currency
+Dim B As Currency
+Dim C As Currency
+On Error Resume Next
+A = Me.TXTTARIF.value
+B = Me.CBADMIN.value
+C = Me.TXTDENDA.value
+Me.TXTTOTAL.value = A + B + C
+Sheet4.Range("C14").value = CDec(Me.CBADMIN.value)
+End Sub
+
+Private Sub CBBULAN_Change()
+Sheet4.Range("C12").value = Me.CBBULAN.value
+End Sub
+
+Private Sub CMDADD_Click()
+Dim DBBAYAR As Object
+Set DBBAYAR = Sheet3.Range("A1000000").End(xlUp)
+If Me.TXTSTRUK.value = "" _
+Or Me.TXTIDPELANGGAN.value = "" _
+Or Me.TXTNAMAPELANGGAN.value = "" _
+Or Me.CBBULAN.value = "" _
+Or Me.CBTAHUN.value = "" _
+Or Me.TXTTANGGAL.value = "" _
+Or Me.TXTPAKET.value = "" _
+Or Me.TXTTARIF.value = "" _
+Or Me.CBADMIN.value = "" _
+Or Me.TXTTOTAL.value = "" Then
+
+'Perintah membuat pesan jika data kosong
+Call MsgBox("Harap isi data pembayaran dengan lengkap", vbInformation, "Pembayaran")
+'Perintah menyimpan data jika data diisi lengkap
+Else
+Select Case MsgBox("Anda akan mencetak Nota" _
+& vbCrLf & "Apakah anda yakin?" _
+, vbYesNo Or vbQuestion Or vbDefaultButton1, "Cetak Nota")
+Case vbNo
+DBBAYAR.Offset(1, 0).value = "=ROW()-ROW($A$5)"
+DBBAYAR.Offset(1, 1).value = Me.TXTIDPELANGGAN.value
+DBBAYAR.Offset(1, 2).value = Me.TXTNAMAPELANGGAN.value
+DBBAYAR.Offset(1, 3).value = Me.CBBULAN.value
+DBBAYAR.Offset(1, 4).value = Me.CBTAHUN.value
+DBBAYAR.Offset(1, 5).value = Format(CDate(Me.TXTTANGGAL.value), "MM/DD/YYYY")
+DBBAYAR.Offset(1, 6).value = Me.TXTPAKET.value
+On Error Resume Next
+DBBAYAR.Offset(1, 7).value = CDec(Me.TXTTARIF.value)
+DBBAYAR.Offset(1, 8).value = CDec(Me.CBADMIN.value)
+DBBAYAR.Offset(1, 9).value = CDec(Me.TXTDENDA.value)
+DBBAYAR.Offset(1, 10).value = CDec(Me.TXTTOTAL.value)
+Call AmbilBayar
+Call MsgBox("Data pembayaran berhasil disimpan", vbInformation, "Pembayaran")
+Me.TXTIDPELANGGAN.value = ""
+Me.TXTNAMAPELANGGAN.value = ""
+Me.CBBULAN.value = ""
+Me.CBTAHUN.value = ""
+Me.TXTTANGGAL.value = ""
+Me.TXTPAKET.value = ""
+Me.TXTTARIF.value = ""
+Me.CBADMIN.value = ""
+Me.TXTDENDA.value = ""
+Me.TXTTOTAL.value = ""
+Me.TXTSTRUK.value = ""
+ThisWorkbook.Save
+Sheet4.Range("C5:C17").ClearContents
+Case vbYes
+End Select
+DBBAYAR.Offset(1, 0).value = "=ROW()-ROW($A$5)"
+DBBAYAR.Offset(1, 1).value = Me.TXTIDPELANGGAN.value
+DBBAYAR.Offset(1, 2).value = Me.TXTNAMAPELANGGAN.value
+DBBAYAR.Offset(1, 3).value = Me.CBBULAN.value
+DBBAYAR.Offset(1, 4).value = Me.CBTAHUN.value
+DBBAYAR.Offset(1, 5).value = Format(CDate(Me.TXTTANGGAL.value), "MM/DD/YYYY")
+DBBAYAR.Offset(1, 6).value = Me.TXTPAKET.value
+On Error Resume Next
+DBBAYAR.Offset(1, 7).value = CDec(Me.TXTTARIF.value)
+DBBAYAR.Offset(1, 8).value = CDec(Me.CBADMIN.value)
+DBBAYAR.Offset(1, 9).value = CDec(Me.TXTDENDA.value)
+DBBAYAR.Offset(1, 10).value = CDec(Me.TXTTOTAL.value)
+Sheet4.PrintOut
+Call AmbilBayar
+Call MsgBox("Data berhasil disimpan", vbInformation, "Input Data")
+Me.TXTIDPELANGGAN.value = ""
+Me.TXTNAMAPELANGGAN.value = ""
+Me.CBBULAN.value = ""
+Me.CBTAHUN.value = ""
+Me.TXTTANGGAL.value = ""
+Me.TXTPAKET.value = ""
+Me.TXTTARIF.value = ""
+Me.CBADMIN.value = ""
+Me.TXTDENDA.value = ""
+Me.TXTTOTAL.value = ""
+Me.TXTSTRUK.value = ""
+Sheet4.Range("C5:C17").ClearContents
+
+ThisWorkbook.Save
+End If
+
+End Sub
+Private Sub AmbilBayar()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet3.Range("A" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet3.Range("A6:A1000000"))
+If DBPELANGGAN = 0 Then
+FORMUTAMA.TABELBAYAR.RowSource = ""
+Else
+FORMUTAMA.TABELBAYAR.RowSource = "PEMBAYARAN!A6:K" & iRow
+End If
+End Sub
+
+Private Sub CMDCARI_Click()
+FORMCARI.Show
+End Sub
+
+Private Sub CMDTANGGAL_Click()
+Call AdvancedCalendar
+End Sub
+
+Private Sub CMDUPDATE_Click()
+Dim DBBAYAR As Object
+Set DBBAYAR = Sheet3.Range("A6:A1000000").Find(What:=FORMUTAMA.TXTNOMORBAYAR.value, LookIn:=xlValues)
+If Me.TXTIDPELANGGAN.value = "" _
+Or Me.TXTNAMAPELANGGAN.value = "" _
+Or Me.CBBULAN.value = "" _
+Or Me.CBTAHUN.value = "" _
+Or Me.TXTTANGGAL.value = "" _
+Or Me.TXTPAKET.value = "" _
+Or Me.TXTTARIF.value = "" _
+Or Me.CBADMIN.value = "" _
+Or Me.TXTTOTAL.value = "" Then
+'Perintah membuat pesan jika data kosong
+Call MsgBox("Harap isi data paket dengan lengkap", vbInformation, "Input Data")
+'Perintah menyimpan data jika data diisi lengkap
+Else
+DBBAYAR.Offset(0, 1).value = Me.TXTIDPELANGGAN.value
+DBBAYAR.Offset(0, 2).value = Me.TXTNAMAPELANGGAN.value
+DBBAYAR.Offset(0, 3).value = Me.CBBULAN.value
+DBBAYAR.Offset(0, 4).value = Me.CBTAHUN.value
+DBBAYAR.Offset(0, 5).value = Format(CDate(Me.TXTTANGGAL.value), "MM/DD/YYYY")
+DBBAYAR.Offset(0, 6).value = Me.TXTPAKET.value
+On Error Resume Next
+DBBAYAR.Offset(0, 7).value = CDec(Me.TXTTARIF.value)
+DBBAYAR.Offset(0, 8).value = CDec(Me.CBADMIN.value)
+DBBAYAR.Offset(0, 9).value = CDec(Me.TXTDENDA.value)
+DBBAYAR.Offset(0, 10).value = CDec(Me.TXTTOTAL.value)
+Me.CMDADD.Enabled = True
+
+Call AmbilBayar
+Call MsgBox("Data berhasil diupdate", vbInformation, "Update Data")
+Me.TXTIDPELANGGAN.value = ""
+Me.TXTNAMAPELANGGAN.value = ""
+Me.CBBULAN.value = ""
+Me.CBTAHUN.value = ""
+Me.TXTTANGGAL.value = ""
+Me.TXTPAKET.value = ""
+Me.TXTTARIF.value = ""
+Me.CBADMIN.value = ""
+Me.TXTDENDA.value = ""
+Me.TXTTOTAL.value = ""
+ThisWorkbook.Save
+End If
+
+End Sub
+
+Private Sub TXTDENDA_Change()
+Me.TXTDENDA.value = Format(Me.TXTDENDA.value, "#,###")
+Dim A As Currency
+Dim B As Currency
+Dim C As Currency
+On Error Resume Next
+A = Me.TXTTARIF.value
+B = Me.CBADMIN.value
+C = Me.TXTDENDA.value
+Me.TXTTOTAL.value = A + B + C
+Sheet4.Range("C15").value = CDec(Me.TXTDENDA.value)
+End Sub
+
+Private Sub TXTIDPELANGGAN_AfterUpdate()
+On Error GoTo EXCELVBA
+Dim DBPELANGGAN As Object
+Set DBPELANGGAN = Sheet2.Range("B6:B1000000").Find(What:=Me.TXTIDPELANGGAN.value, LookIn:=xlValues)
+Me.TXTNAMAPELANGGAN.value = DBPELANGGAN.Offset(0, 1).value
+Me.TXTPAKET.value = DBPELANGGAN.Offset(0, 4).value
+Me.TXTTARIF.value = DBPELANGGAN.Offset(0, 5).value
+Sheet4.Range("C7").value = Me.TXTIDPELANGGAN.value
+
+Exit Sub
+EXCELVBA:
+Call MsgBox("Data pelanggan tidak ditemukan, periksa tabel pelanggan anda", vbInformation, "Data Pelanggan")
+
+End Sub
+
+Private Sub TXTNAMAPELANGGAN_Change()
+Sheet4.Range("C8").value = Me.TXTNAMAPELANGGAN.value
+End Sub
+
+Private Sub TXTPAKET_Change()
+Sheet4.Range("C9").value = Me.TXTPAKET.value
+End Sub
+
+Private Sub TXTSTRUK_Change()
+Sheet4.Range("C5").value = Me.TXTSTRUK.value
+End Sub
+
+Private Sub TXTTANGGAL_Change()
+Sheet4.Range("C13").value = Me.TXTTANGGAL.value
+End Sub
+
+Private Sub TXTTARIF_Change()
+Me.TXTTARIF.value = Format(Me.TXTTARIF.value, "#,###")
+
+Dim A As Currency
+Dim B As Currency
+Dim C As Currency
+On Error Resume Next
+A = Me.TXTTARIF.value
+B = Me.CBADMIN.value
+C = Me.TXTDENDA.value
+Sheet4.Range("C10").value = CDec(Me.TXTTARIF.value)
+Me.TXTTOTAL.value = A + B + C
+End Sub
+
+Private Sub TXTTOTAL_Change()
+On Error Resume Next
+Me.TXTTOTAL.value = Format(Me.TXTTOTAL.value, "#,###")
+Sheet4.Range("C17").value = CDec(Me.TXTTOTAL.value)
+End Sub
+
+Private Sub UserForm_Initialize()
+'Me.BackColor = RGB(95, 93, 238)
+With CBBULAN
+.AddItem "Januari"
+.AddItem "Februari"
+.AddItem "Maret"
+.AddItem "April"
+.AddItem "Mei"
+.AddItem "Juni"
+.AddItem "Juli"
+.AddItem "Agustus"
+.AddItem "September"
+.AddItem "Oktober"
+.AddItem "November"
+.AddItem "Desember"
+End With
+With CBTAHUN
+.AddItem "2021"
+.AddItem "2022"
+.AddItem "2023"
+.AddItem "2024"
+.AddItem "2025"
+.AddItem "2026"
+End With
+With CBADMIN
+.AddItem 1000
+.AddItem 2000
+.AddItem 3000
+.AddItem 4000
+.AddItem 5000
+.AddItem 6000
+End With
+
+End Sub

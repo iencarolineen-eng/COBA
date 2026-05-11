@@ -1,0 +1,82 @@
+-------------------------------------------
+EXCEL VBA TUTORIAL | CODING FORM CARI
+===========================================
+Option Explicit
+
+Private Sub TabelPelanggan_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
+On Error GoTo EXCELVBA
+FORMBAYAR.TXTIDPELANGGAN.value = Me.TABELPELANGGAN.Column(1)
+FORMBAYAR.TXTNAMAPELANGGAN.value = Me.TABELPELANGGAN.Column(2)
+FORMBAYAR.TXTPAKET.value = Me.TABELPELANGGAN.Column(5)
+FORMBAYAR.TXTTARIF.value = Me.TABELPELANGGAN.Column(6)
+FORMBAYAR.CBBULAN.value = Format(Date, "MMMM")
+FORMBAYAR.CBTAHUN.value = Format(Date, "yyyy")
+Sheet4.Range("C7").value = FORMBAYAR.TXTIDPELANGGAN.value
+Call KodeStruk
+Unload Me
+Exit Sub
+EXCELVBA:
+Call MsgBox("Harap pilih data pada tabel data", vbInformation, "Cari Data")
+End Sub
+Private Sub KodeStruk()
+Dim X As Long
+X = Sheet4.Range("G5").value + 1
+Sheet4.Range("G5").value = X
+If Sheet4.Range("H5").value = 1 Then
+FORMBAYAR.TXTSTRUK.value = "BR-100000" & X
+End If
+If Sheet4.Range("H5").value = 2 Then
+FORMBAYAR.TXTSTRUK.value = "BK-10000" & X
+End If
+If Sheet4.Range("H5").value = 3 Then
+FORMBAYAR.TXTSTRUK.value = "BR-1000" & X
+End If
+If Sheet4.Range("H5").value = 4 Then
+FORMBAYAR.TXTSTRUK.value = "BR-100" & X
+End If
+If Sheet4.Range("H5").value = 5 Then
+FORMBAYAR.TXTSTRUK.value = "BR-10" & X
+End If
+
+End Sub
+Private Sub TXTPELANGGAN_Change()
+On Error GoTo Salah
+Dim CariData As Object
+Set CariData = Sheet2
+Sheet2.Range("I5").value = "Nama Pelanggan"
+Sheet2.Range("I6").value = Me.TXTPELANGGAN.value
+CariData.Range("A5").CurrentRegion.AdvancedFilter Action:=xlFilterCopy, CriteriaRange:= _
+Sheet2.Range("I5:I6"), Copytorange:=Sheet2.Range("K5:Q5"), Unique:=False
+Call HasilCari
+Exit Sub
+Salah:
+Call MsgBox("Data tidak ditemukan", vbInformation, "Cari Data")
+
+End Sub
+Private Sub HasilCari()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet2.Range("K" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet2.Range("K6:K1000000"))
+If DBPELANGGAN = 0 Then
+FORMCARI.TABELPELANGGAN.RowSource = ""
+Else
+FORMCARI.TABELPELANGGAN.RowSource = "PELANGGAN!K6:Q" & iRow
+End If
+End Sub
+
+Private Sub UserForm_Initialize()
+Call AmbilData
+End Sub
+Private Sub AmbilData()
+Dim DBPELANGGAN As Long
+Dim iRow As Long
+iRow = Sheet2.Range("A" & Rows.Count).End(xlUp).Row
+DBPELANGGAN = Application.WorksheetFunction.CountA(Sheet2.Range("A6:A1000000"))
+If DBPELANGGAN = 0 Then
+FORMCARI.TABELPELANGGAN.RowSource = ""
+Else
+FORMCARI.TABELPELANGGAN.RowSource = "PELANGGAN!A6:G" & iRow
+End If
+End Sub
+
